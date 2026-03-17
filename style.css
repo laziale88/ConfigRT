@@ -1,0 +1,799 @@
+:root {
+  /* Palette Colore Default (Tech Blue) */
+  --accent-1: #2563eb; /* Blu primario */
+  --accent-2: #3b82f6; /* Blu chiaro */
+  --accent-3: #60a5fa; /* Ciano */
+  --mesh-1: rgba(37, 99, 235, 0.25);
+  --mesh-2: rgba(59, 130, 246, 0.25);
+  --mesh-3: rgba(96, 165, 250, 0.15);
+  
+  --success: #10b981;
+  --danger: #ef4444;
+}
+
+/* Modalità Scura (Default) */
+[data-bs-theme="dark"] {
+  --bg-color: #0b0f19;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --card-bg: rgba(255, 255, 255, 0.03);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: rgba(0, 0, 0, 0.4);
+  --pill-bg: rgba(255, 255, 255, 0.08);
+  --input-bg: rgba(255, 255, 255, 0.05);
+  --input-border: rgba(255, 255, 255, 0.1);
+  --input-focus: rgba(255, 255, 255, 0.12);
+  --th-bg: rgba(11, 15, 25, 0.85);
+  --toast-bg: rgba(15, 23, 42, 0.95);
+}
+
+/* Modalità Chiara */
+[data-bs-theme="light"] {
+  --bg-color: #f8fafc;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --card-bg: rgba(255, 255, 255, 0.6);
+  --card-border: rgba(255, 255, 255, 1);
+  --glass-shadow: rgba(0, 0, 0, 0.06);
+  --pill-bg: rgba(0, 0, 0, 0.06);
+  --input-bg: rgba(255, 255, 255, 0.8);
+  --input-border: rgba(0, 0, 0, 0.15);
+  --input-focus: #ffffff;
+  --th-bg: rgba(248, 250, 252, 0.85);
+  --toast-bg: rgba(255, 255, 255, 0.95);
+}
+
+/* Temi Colore Alternativi */
+body.theme-emerald {
+  --accent-1: #059669;
+  --accent-2: #10b981;
+  --accent-3: #34d399;
+  --mesh-1: rgba(5, 150, 105, 0.25);
+  --mesh-2: rgba(16, 185, 129, 0.25);
+  --mesh-3: rgba(52, 211, 153, 0.15);
+}
+
+body.theme-amber {
+  --accent-1: #ea580c;
+  --accent-2: #f59e0b;
+  --accent-3: #fbbf24;
+  --mesh-1: rgba(234, 88, 12, 0.25);
+  --mesh-2: rgba(245, 158, 11, 0.25);
+  --mesh-3: rgba(251, 191, 36, 0.15);
+}
+
+/* Stili di base */
+body {
+  min-height: 100vh;
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-color);
+  background-image: 
+    radial-gradient(circle at 15% 50%, var(--mesh-1), transparent 50%),
+    radial-gradient(circle at 85% 30%, var(--mesh-2), transparent 50%),
+    radial-gradient(circle at 50% 100%, var(--mesh-3), transparent 50%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.4s ease;
+}
+
+.app-shell { max-width: 1250px; padding-bottom: 2rem; }
+
+/* Vetro (Glassmorphism) */
+.glass {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 12px 40px var(--glass-shadow);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 28px;
+}
+
+/* Navigazione Tabs */
+.nav-pills {
+  background: var(--pill-bg);
+  padding: 6px;
+  border-radius: 24px;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+.nav-pills::-webkit-scrollbar { display: none; }
+.nav-pills .nav-item { flex: 0 0 auto; }
+.nav-pills .nav-link {
+  color: var(--text-muted);
+  border-radius: 20px;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+}
+.nav-pills .nav-link:hover { color: var(--text-main); }
+.nav-pills .nav-link.active {
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Inputs */
+.form-control, .form-select {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text-main) !important;
+  border-radius: 16px;
+  padding: 0.75rem 1rem;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+
+/* Fix leggibilità per le opzioni interne ai menù a tendina */
+.form-select option {
+  background-color: var(--bg-color); /* Sfondo coerente col tema */
+  color: var(--text-main); /* Testo ad alto contrasto */
+  font-weight: 500;
+}
+
+.form-control:focus, .form-select:focus {
+  background: var(--input-focus);
+  border-color: var(--accent-1);
+  box-shadow: 0 0 0 4px var(--mesh-3);
+  color: var(--text-main);
+}
+.form-control::placeholder { color: var(--text-muted); opacity: 0.7; }
+
+/* Tabelle */
+.table {
+  --bs-table-color: var(--text-main);
+  --bs-table-bg: transparent;
+  --bs-table-striped-color: var(--text-main);
+  --bs-table-striped-bg: rgba(0, 0, 0, 0.02);
+  --bs-table-hover-color: var(--text-main);
+  --bs-table-hover-bg: var(--pill-bg);
+  margin-bottom: 0;
+}
+.table thead th {
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--card-border);
+  position: sticky;
+  top: 0;
+  background: var(--th-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 1;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+}
+.table td, .table th { border-color: var(--card-border); vertical-align: middle; }
+
+/* Badges e Pillole */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 100px;
+  background: var(--pill-bg);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid var(--card-border);
+}
+
+/* Bottoni */
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  border: none;
+  border-radius: 100px;
+  color: #fff !important;
+  box-shadow: 0 8px 20px var(--mesh-1);
+  font-weight: 600;
+  padding: 0.6rem 1.2rem;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s;
+}
+.btn-primary:active { transform: scale(0.96); }
+
+.btn-outline-light {
+  border-radius: 100px;
+  border: 1px solid var(--card-border);
+  background: var(--pill-bg);
+  color: var(--text-main);
+  font-weight: 500;
+  backdrop-filter: blur(4px);
+  transition: all 0.2s;
+}
+.btn-outline-light:hover, .btn-outline-light.show {
+  background: var(--card-border);
+  color: var(--text-main);
+  border-color: var(--text-muted);
+}
+.btn-outline-light:active { transform: scale(0.96); }
+
+/* Interruttori (Switch) */
+.switch-sm .form-check-input {
+  width: 3em; height: 1.6em; border-radius: 3em; cursor: pointer;
+  background-color: var(--card-border); border: none; transition: background-color 0.3s;
+}
+.switch-sm .form-check-input:checked {
+  background-color: var(--success); box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+}
+
+/* Testi secondari e Dropdown personalizzati */
+.hint { color: var(--text-muted); font-size: 0.9rem; line-height: 1.4; }
+.footer-note { color: var(--text-muted); font-size: 0.85rem; }
+.kbd {
+  border: 1px solid var(--card-border); background: var(--pill-bg);
+  padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.8rem;
+  color: var(--text-main); font-family: ui-monospace, monospace;
+}
+.dropdown-menu { border-radius: 16px; border: 1px solid var(--card-border); box-shadow: 0 10px 30px var(--glass-shadow); padding: 0.5rem; }
+.dropdown-item { border-radius: 10px; font-weight: 500; padding: 0.5rem 1rem; }
+.text-light { color: var(--text-muted) !important; }
+
+/* Card Soft per Impostazioni Varie */
+.card-soft {
+  background: var(--pill-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+.card-soft .card-body { color: var(--text-main); padding: 1.25rem; }
+.card-soft .text-secondary { color: var(--text-muted) !important; }
+
+/* Tipografia */
+.brand .h4 { font-weight: 700; color: var(--text-main); margin-bottom: 2px; }
+.code-badge { font-family: ui-monospace, monospace; font-size: 0.85rem; font-weight: 600; color: var(--accent-3); }
+
+/* Toasts */
+.toast {
+  background: var(--toast-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  color: var(--text-main);
+  box-shadow: 0 10px 30px var(--glass-shadow);
+}
+.toast-body { padding: 1rem; }
+
+input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+
+@media (max-width: 768px) {
+  .app-shell { padding: 1rem; }
+  .glass { border-radius: 20px; padding: 1rem !important; }
+  .brand .h4 { font-size: 1.5rem; }
+  .brand i { font-size: 1.8rem !important; color: var(--accent-1); }
+  .btn-outline-light, .btn-primary { width: 100%; justify-content: center; margin-bottom: 0.5rem; }
+  .nav-pills { width: 100%; border-radius: 16px; }
+}
+
+@keyframes slideUpFade { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+.animate-in { animation: slideUpFade 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; opacity: 0; }
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.tab-pane { transition: opacity 0.3s ease-in-out; }
+.tab-pane.active { animation: slideUpFade 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+
+
+/* =========================================
+   MIGLIORAMENTO SCHEDE (TABS COMPATTI)
+   ========================================= */
+@media (min-width: 992px) {
+  .nav-pills {
+    gap: 0.5rem !important;
+  }
+  .nav-pills .nav-link {
+    max-width: 42px; /* Larghezza che mostra solo l'icona */
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 0.6rem;
+    display: flex;
+    align-items: center;
+    transition: max-width 0.4s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.3s;
+  }
+  .nav-pills .nav-link i {
+    min-width: 22px;
+    font-size: 1.1rem;
+    text-align: center;
+    margin-right: 12px !important; /* Spazio prima del testo nascosto */
+  }
+  .nav-pills .nav-link:hover,
+  .nav-pills .nav-link.active {
+    max-width: 250px; /* Si espande per mostrare il testo */
+    padding: 0.6rem 1.2rem;
+  }
+}
+
+/* =========================================
+   MIGLIORAMENTO GRAFICA TASTIERA
+   ========================================= */
+/* Il telaio della tastiera */
+#tastiera-container {
+  background: #1e293b !important;
+  border: 2px solid #334155 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 2px 5px rgba(255, 255, 255, 0.05) !important;
+  padding: 20px !important;
+}
+
+#tastiera-grid {
+  gap: 12px !important;
+}
+
+/* Stile base per i tasti della griglia - Perfettamente quadrati con Sfumature a Tema */
+.tasto-btn {
+  /* Gradiente che usa il colore mesh del tema attivo per un leggero riflesso in alto a sx */
+  background: linear-gradient(135deg, var(--mesh-1) 0%, #0f172a 40%, #020617 100%);
+  color: #f8fafc;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  aspect-ratio: 1 / 1; /* FORZA TUTTI I TASTI ALLA STESSA ESATTA DIMENSIONE QUADRATA */
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  cursor: pointer;
+  user-select: none;
+  
+  box-shadow: 0 4px 0 #020617, 0 8px 10px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  margin-bottom: 4px; 
+  
+  transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.1s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s, border-color 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Effetto Hover - Si illumina del colore del tema */
+.tasto-btn:hover {
+  background: linear-gradient(135deg, var(--mesh-2) 0%, var(--accent-1) 100%);
+  border-color: var(--accent-3);
+}
+
+/* Effetto Click (Il tasto si schiaccia fisicamente verso il basso) */
+.tasto-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 #020617, 0 2px 3px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+
+/* ==============================================
+   RIORGANIZZAZIONE INTERNA CON FLEX ORDER 
+   ============================================== */
+
+/* 1. NUMERO TASTO ORA IN ALTO (Leggibilità Migliorata) */
+.tasto-btn-numero {
+  order: 1;
+  font-size: 0.65rem;
+  color: #cbd5e1; /* Colore più chiaro e leggibile */
+  width: 100%;
+  text-align: left;
+  padding-left: 2px;
+  font-weight: 600;
+  margin-bottom: auto; /* Lo spinge verso l'alto */
+  margin-top: 0;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.tasto-btn:hover .tasto-btn-numero {
+  color: #ffffff;
+  opacity: 1;
+}
+
+/* 2. Testo primario SEMPRE AL CENTRO */
+.tasto-title {
+  order: 2; 
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  width: 100%;
+  word-wrap: break-word;
+  pointer-events: none;
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+}
+
+/* 3. FUNZIONE SECONDARIA (SHIFT) ORA IN BASSO */
+.tasto-title-sec {
+  order: 3; 
+  font-size: 0.65rem;
+  color: #e2e8f0; /* Più luminoso */
+  background: rgba(0, 0, 0, 0.55); /* Fascetta più scura e definita */
+  width: calc(100% + 12px); 
+  margin-bottom: -6px; /* Annulla il padding inferiore per attaccarsi al fondo */
+  margin-top: auto; /* Lo spinge verso il basso */
+  padding: 3px 0;
+  text-align: center;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05); /* Bordo in alto */
+  border-radius: 0 0 7px 7px; /* Arrotondato solo in basso */
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tasto-btn:hover .tasto-title-sec {
+  background: rgba(0, 0, 0, 0.7);
+  color: #ffffff;
+}
+
+/* ==============================================
+   COLORI SPECIALI (ROSSO E VERDE CON SFUMATURE)
+   ============================================== */
+.tasto-btn.tasto-rosso span.tasto-title {
+  color: #fca5a5; 
+  font-size: 1.2rem;
+  text-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+}
+.tasto-btn.tasto-rosso {
+  background: linear-gradient(135deg, rgba(239,68,68,0.2) 0%, #450a0a 60%, #2e0505 100%);
+  box-shadow: 0 4px 0 #450a0a, 0 8px 10px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+}
+.tasto-btn.tasto-rosso:active {
+  box-shadow: 0 0 0 #450a0a, 0 2px 3px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.tasto-btn.tasto-rosso:hover {
+  background: linear-gradient(135deg, rgba(239,68,68,0.4) 0%, #7f1d1d 100%);
+  border-color: #ef4444;
+}
+
+.tasto-btn.tasto-verde span.tasto-title {
+  color: #6ee7b7;
+  font-size: 1rem;
+  text-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+}
+.tasto-btn.tasto-verde {
+  background: linear-gradient(135deg, rgba(16,185,129,0.2) 0%, #022c22 60%, #011a14 100%);
+  box-shadow: 0 4px 0 #022c22, 0 8px 10px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+}
+.tasto-btn.tasto-verde:active {
+  box-shadow: 0 0 0 #022c22, 0 2px 3px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.tasto-btn.tasto-verde:hover {
+  background: linear-gradient(135deg, rgba(16,185,129,0.4) 0%, #064e3b 100%);
+  border-color: #10b981;
+}
+
+/* =========================================
+   NUOVI STILI INTERFACCIA (UI STYLES)
+   ========================================= */
+
+/* 1. CYBERPUNK (Scuro con Glow) */
+body.style-cyberpunk {
+  --bg-color: #0d0221;
+  background-image: none;
+}
+body.style-cyberpunk .glass {
+  background: rgba(10, 2, 25, 0.85);
+  box-shadow: 0 0 15px var(--accent-1), inset 0 0 10px rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--accent-1);
+  border-radius: 4px;
+  backdrop-filter: none;
+}
+body.style-cyberpunk .form-control, 
+body.style-cyberpunk .form-select {
+  border: 1px solid var(--accent-2);
+  border-radius: 0;
+  box-shadow: 0 0 8px rgba(0,0,0,0.5);
+  background: #000;
+  color: #0ff;
+}
+body.style-cyberpunk .form-control:focus, 
+body.style-cyberpunk .form-select:focus {
+  box-shadow: 0 0 15px var(--accent-1);
+  border-color: var(--accent-3);
+}
+body.style-cyberpunk .btn-primary {
+  border-radius: 0;
+  box-shadow: 0 0 15px var(--accent-1);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+body.style-cyberpunk .form-check-input {
+  border-radius: 0;
+  box-shadow: 0 0 8px var(--accent-1);
+}
+body.style-cyberpunk .nav-pills .nav-link { border-radius: 0; }
+
+/* 2. GLASSMORPHISM (Vetro Estremo) */
+body.style-glass {
+  background-image: linear-gradient(135deg, var(--accent-1) 0%, var(--bg-color) 100%);
+}
+body.style-glass .glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+body.style-glass .form-control, 
+body.style-glass .form-select {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* 3. MINIMAL UI (Pulito e Piatto) */
+body.style-minimal {
+  background-image: none;
+}
+body.style-minimal .glass {
+  background: var(--bg-color);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  backdrop-filter: none;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+}
+body.style-minimal .form-control, 
+body.style-minimal .form-select {
+  border-radius: 6px;
+  box-shadow: none !important;
+  background: var(--bg-color);
+  border: 1px solid var(--input-border);
+}
+body.style-minimal .btn-primary, 
+body.style-minimal .btn-outline-light {
+  box-shadow: none;
+  border-radius: 6px;
+}
+body.style-minimal .form-check-input { border-radius: 4px; }
+body.style-minimal .nav-pills .nav-link { border-radius: 6px; }
+
+/* 4. NEUMORPHISM (Effetto Rilievo morbido) */
+body.style-neumorphism[data-bs-theme="dark"] {
+  --bg-color: #1a1b1e;
+  --neu-light: rgba(255, 255, 255, 0.05);
+  --neu-dark: rgba(0, 0, 0, 0.5);
+}
+body.style-neumorphism[data-bs-theme="light"] {
+  --bg-color: #e0e5ec;
+  --neu-light: rgba(255, 255, 255, 0.8);
+  --neu-dark: rgba(163, 177, 198, 0.6);
+}
+body.style-neumorphism {
+  background-image: none;
+}
+body.style-neumorphism .glass {
+  background: var(--bg-color);
+  border: none;
+  backdrop-filter: none;
+  box-shadow: 8px 8px 16px var(--neu-dark), -8px -8px 16px var(--neu-light);
+}
+body.style-neumorphism .form-control, 
+body.style-neumorphism .form-select {
+  background: var(--bg-color);
+  border: none;
+  box-shadow: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light);
+}
+body.style-neumorphism .btn-primary, 
+body.style-neumorphism .btn-outline-light {
+  background: var(--bg-color);
+  border: none;
+  color: var(--accent-1);
+  box-shadow: 6px 6px 12px var(--neu-dark), -6px -6px 12px var(--neu-light);
+}
+body.style-neumorphism .btn-primary:active, 
+body.style-neumorphism .btn-outline-light:active {
+  box-shadow: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light);
+}
+body.style-neumorphism .form-check-input {
+  border: none;
+  background-color: var(--bg-color);
+  box-shadow: inset 2px 2px 5px var(--neu-dark), inset -2px -2px 5px var(--neu-light);
+}
+body.style-neumorphism .form-check-input:checked {
+  background-color: var(--success);
+}
+
+/* 5. GRADIENT UI (Colori sfumati animati) */
+body.style-gradient {
+  background: linear-gradient(-45deg, var(--accent-1), var(--accent-2), #0b0f19, var(--accent-3));
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+}
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+body.style-gradient .glass {
+  background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(0,0,0,0.2));
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+body.style-gradient .btn-primary {
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-3));
+  border: none;
+  box-shadow: 0 4px 15px var(--accent-1);
+}
+
+/* 6. BRUTALIST (Blocchi forti e netti) */
+body.style-brutalist { background-image: none; }
+body.style-brutalist[data-bs-theme="light"] { --bg-color: #f4f4f0; --text-main: #000; }
+body.style-brutalist[data-bs-theme="dark"] { --bg-color: #111; --text-main: #fff; }
+
+body.style-brutalist .glass {
+  background: var(--bg-color);
+  border: 4px solid var(--text-main);
+  border-radius: 0;
+  box-shadow: 8px 8px 0px var(--text-main);
+  backdrop-filter: none;
+}
+body.style-brutalist .form-control, 
+body.style-brutalist .form-select {
+  border: 3px solid var(--text-main);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: 4px 4px 0px var(--text-main);
+  font-family: ui-monospace, monospace;
+}
+body.style-brutalist .form-control:focus, 
+body.style-brutalist .form-select:focus {
+  box-shadow: 6px 6px 0px var(--accent-1);
+  transform: translate(-2px, -2px);
+}
+body.style-brutalist .btn-primary, 
+body.style-brutalist .btn-outline-light {
+  border: 3px solid var(--text-main);
+  border-radius: 0;
+  box-shadow: 4px 4px 0px var(--text-main);
+  font-weight: 800;
+  text-transform: uppercase;
+  background: var(--accent-1);
+  color: #fff;
+}
+body.style-brutalist .btn-outline-light {
+  background: var(--bg-color);
+  color: var(--text-main);
+}
+body.style-brutalist .btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0px 0px 0px var(--text-main) !important;
+}
+body.style-brutalist .form-check-input {
+  border: 3px solid var(--text-main);
+  border-radius: 0;
+  box-shadow: 3px 3px 0px var(--text-main);
+  background-color: transparent;
+}
+body.style-brutalist .pill, 
+body.style-brutalist .nav-pills .nav-link {
+  border: 2px solid var(--text-main);
+  border-radius: 0;
+}
+
+/* =========================================
+   VP - Pulsanti Comandi
+   ========================================= */
+.vp-cmd, .vp-event{
+  border-radius: 18px;
+  padding: 0.55rem 0.75rem;
+  font-weight: 600;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.vp-cmd:hover, .vp-event:hover{
+  transform: translateY(-2px);
+  border-color: var(--accent-2) !important;
+}
+
+
+/* =========================================================
+   Menù tecnico (VP) - layout più compatto e meno dispersivo
+   ========================================================= */
+.tech-pane .hint { max-width: 70ch; }
+
+.tech-accordion .accordion-item{
+  background: transparent;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.tech-accordion .accordion-button{
+  background: transparent;
+  color: var(--text-main);
+  font-weight: 700;
+  padding: 0.95rem 1rem;
+  box-shadow: none;
+}
+
+.tech-accordion .accordion-button::after{
+  opacity: 0.7;
+}
+
+.tech-accordion .accordion-button:not(.collapsed){
+  background: var(--pill-bg);
+  box-shadow: none;
+}
+
+.tech-accordion .accordion-body{
+  padding: 1rem;
+}
+
+.tech-label{
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tech-subtitle{
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--text-main);
+}
+
+.tech-box{
+  background: var(--pill-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 0.9rem;
+}
+
+@media (max-width: 576px){
+  .tech-accordion .accordion-button{
+    padding: 0.9rem 0.9rem;
+  }
+}
+
+/* Verifica periodica layout */
+.vp-layout{
+  grid-template-columns: 1fr;
+}
+
+.vp-panel{
+  padding: 1rem;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+}
+
+.vp-uniform-btn{
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.vp-uniform-field,
+.vp-uniform-field-group .form-control,
+.vp-uniform-field-group .form-select,
+.vp-uniform-field-group .input-group-text,
+.vp-uniform-field-group .btn,
+.vp-input-group .form-control,
+.vp-input-group .input-group-text{
+  min-height: 42px;
+}
+
+.vp-action-row .btn,
+#vp_btn_print,
+#vp_btn_cancel,
+#vp_btn_manual_cancel,
+#vp_btn_send_vp{
+  box-shadow: none;
+}
+
+@media (min-width: 992px){
+  .vp-panel{
+    padding: 1.1rem 1.15rem;
+  }
+}

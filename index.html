@@ -1,0 +1,1273 @@
+<!doctype html>
+<html lang="it" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Programmazione RT</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="toast-container position-fixed top-0 end-0 p-3" id="toastArea" style="z-index: 1055;"></div>
+
+  <div class="modal fade" id="logAppModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content glass">
+        <div class="modal-header border-0 pb-1">
+          <h5 class="modal-title"><i class="bi bi-journal-code me-2"></i>Log Eventi App</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+        </div>
+        <div class="modal-body">
+          <div id="logAppContent" class="font-monospace small" style="white-space: pre-wrap; word-wrap: break-word;"></div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="document.getElementById('logAppContent').innerHTML=''; appLogs.length=0;"><i class="bi bi-trash me-1"></i>Svuota</button>
+          <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal">Chiudi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="startupModal" tabindex="-1" aria-labelledby="startupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass">
+        <div class="modal-header border-0">
+          <div>
+            <h5 class="modal-title" id="startupModalLabel"><i class="bi bi-box-arrow-in-right me-2"></i>Seleziona configurazione</h5>
+            <div class="hint">Crea una nuova configurazione oppure aprine una da file JSON.</div>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="d-grid gap-3">
+            <div class="glass p-3">
+              <div class="fw-semibold mb-2"><i class="bi bi-plus-circle me-2"></i>Nuova configurazione</div>
+              <div class="row g-2">
+                <div class="col-12">
+                  <input class="form-control" id="newCfgName" placeholder="Nome configurazione (es. Cliente Rossi)" />
+                </div>
+                <div class="col-12 d-grid">
+                  <button class="btn btn-primary" id="btnCreateCfg"><i class="bi bi-check2-circle me-1"></i>Crea</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass p-3">
+              <div class="fw-semibold mb-2"><i class="bi bi-folder2-open me-2"></i>Apri configurazione</div>
+              <div class="d-grid gap-2">
+                <button class="btn btn-outline-light" id="btnOpenCfg"><i class="bi bi-upload me-1"></i>Seleziona file JSON</button>
+                <input type="file" id="startupOpenFile" accept="application/json" hidden>
+                <div class="small text-muted">Seleziona un backup JSON esportato in precedenza.</div>
+              </div>
+            </div>
+
+            <div class="small text-muted">
+              <i class="bi bi-lock me-1"></i>I dati restano locali. Il file JSON viene letto solo nel browser.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container py-3 app-shell" id="appRoot" class="d-none">
+    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-3 animate-in position-relative z-3">
+      <div class="brand">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-receipt-cutoff fs-3 text-primary"></i>
+          <div>
+            <div class="h4 mb-0">Programmazione RT</div>
+            <div class="small text-muted">Webapp locale su <span class="kbd">localStorage</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-info btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#logAppModal" title="Log Console App">
+          <i class="bi bi-terminal"></i> Console Log
+        </button>
+
+        <div class="dropdown">
+          <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Aspetto e Tema">
+            <i class="bi bi-palette"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end theme-dropdown" style="max-height: 80vh; overflow-y: auto;">
+            <li><h6 class="dropdown-header">Modalità Visuale</h6></li>
+            <li><button class="dropdown-item d-flex justify-content-between align-items-center" type="button" data-theme-mode="light"><i class="bi bi-sun me-2"></i>Chiara <i class="bi bi-check2 d-none theme-check-light text-primary"></i></button></li>
+            <li><button class="dropdown-item d-flex justify-content-between align-items-center" type="button" data-theme-mode="dark"><i class="bi bi-moon-stars me-2"></i>Scura <i class="bi bi-check2 d-none theme-check-dark text-primary"></i></button></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><h6 class="dropdown-header">Colore Accento</h6></li>
+            <li><button class="dropdown-item d-flex justify-content-between align-items-center" type="button" data-theme-color="blue"><span class="d-inline-block rounded-circle me-2" style="width:14px;height:14px;background:#2563eb;"></span>Tech Blue <i class="bi bi-check2 d-none theme-check-blue text-primary"></i></button></li>
+            <li><button class="dropdown-item d-flex justify-content-between align-items-center" type="button" data-theme-color="emerald"><span class="d-inline-block rounded-circle me-2" style="width:14px;height:14px;background:#059669;"></span>Emerald <i class="bi bi-check2 d-none theme-check-emerald text-primary"></i></button></li>
+            <li><button class="dropdown-item d-flex justify-content-between align-items-center" type="button" data-theme-color="amber"><span class="d-inline-block rounded-circle me-2" style="width:14px;height:14px;background:#ea580c;"></span>Amber <i class="bi bi-check2 d-none theme-check-amber text-primary"></i></button></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><h6 class="dropdown-header">Stile Interfaccia</h6></li>
+            <li><button class="dropdown-item d-flex justify-content-between align-items-center" type="button" data-theme-style="default"><i class="bi bi-window me-2"></i>Classico <i class="bi bi-check2 d-none theme-check-style-default text-primary"></i></button></li>
+            <li><button class="dropdown-item d-flex justify-content-between align-items-center" type="button" data-theme-style="cyberpunk"><i class="bi bi-lightning-charge me-2"></i>Cyberpunk <i class="bi bi-check2 d-none theme-check-style-cyberpunk text-primary"></i></button></li>
+            <li><button class="dropdown-item d-flex justify-content-between align-items-center" type="button" data-theme-style="glass"><i class="bi bi-droplet me-2"></i>Glassmorphism <i class="bi bi-check2 d-none theme-check-style-glass text-primary"></i></button></li>
+            <li><button class="dropdown-item d-flex justify-content-between align-items-center" type="button" data-theme-style="minimal"><i class="bi bi-app me-2"></i>Minimal UI <i class="bi bi-check2 d-none theme-check-style-minimal text-primary"></i></button></li>
+            <li><button class="dropdown-item d-flex justify-content-between align-items-center" type="button" data-theme-style="neumorphism"><i class="bi bi-layers me-2"></i>Neumorphism <i class="bi bi-check2 d-none theme-check-style-neumorphism text-primary"></i></button></li>
+            <li><button class="dropdown-item d-flex justify-content-between align-items-center" type="button" data-theme-style="gradient"><i class="bi bi-palette2 me-2"></i>Gradient UI <i class="bi bi-check2 d-none theme-check-style-gradient text-primary"></i></button></li>
+            <li><button class="dropdown-item d-flex justify-content-between align-items-center" type="button" data-theme-style="brutalist"><i class="bi bi-bricks me-2"></i>Brutalist <i class="bi bi-check2 d-none theme-check-style-brutalist text-primary"></i></button></li>
+          </ul>
+        </div>
+
+        <div class="dropdown">
+          <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-gear-fill me-1"></i> Sistema
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><h6 class="dropdown-header">Configurazione Corrente</h6></li>
+            <li><button class="dropdown-item" type="button" id="btnCfgBackup"><i class="bi bi-download me-2 text-primary"></i>Backup su file testuale</button></li>
+            <li><button class="dropdown-item" type="button" id="btnCfgRestore"><i class="bi bi-upload me-2 text-primary"></i>Ripristina da file testuale</button></li>
+            <li><button class="dropdown-item" type="button" id="btnBackupRT"><i class="bi bi-hdd-network me-2 text-primary"></i>Estrai dati dal RT</button></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><h6 class="dropdown-header">Intero Database (JSON)</h6></li>
+            <li><button class="dropdown-item" type="button" id="btnExport"><i class="bi bi-database-down me-2 text-success"></i>Esporta tutto il DB</button></li>
+            <li><button class="dropdown-item" type="button" id="btnImport"><i class="bi bi-database-up me-2 text-success"></i>Importa DB esistente</button></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><button class="dropdown-item text-danger" type="button" id="btnReset"><i class="bi bi-exclamation-triangle-fill me-2"></i>Ripristina app di fabbrica</button></li>
+          </ul>
+        </div>
+        
+        <input type="file" id="restoreFile" accept=".txt,text/plain" hidden>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4 animate-in delay-1">
+      <span class="pill bg-primary bg-opacity-10 border-primary border-opacity-25" title="Configurazione attuale">
+        <i class="bi bi-folder2-open text-primary"></i> <span id="cfgNamePill" class="fw-bold">—</span>
+      </span>
+      <span class="pill" title="Modello Registratore">
+        <i class="bi bi-hdd-network text-muted"></i> <span id="rtModelPill">—</span>
+      </span>
+      <span class="pill" title="Indirizzo IP">
+        <i class="bi bi-router text-muted"></i> <span id="rtIpPill">—</span>
+      </span>
+    </div>
+
+    <div class="glass p-3 p-md-4 animate-in delay-1">
+      <ul class="nav nav-pills gap-2 mb-3" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="tab-rt" data-bs-toggle="pill" data-bs-target="#pane-rt" type="button" role="tab">
+            <i class="bi bi-sliders2-vertical me-1"></i> Parametri RT
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-iva" data-bs-toggle="pill" data-bs-target="#pane-iva" type="button" role="tab">
+            <i class="bi bi-percent me-1"></i> IVA
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-reparti" data-bs-toggle="pill" data-bs-target="#pane-reparti" type="button" role="tab">
+            <i class="bi bi-grid-3x3-gap me-1"></i> Reparti
+          </button>
+        </li>
+		<li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-subtender" data-bs-toggle="pill" data-bs-target="#pane-subtender" type="button" role="tab">
+            <i class="bi bi-wallet2 me-1"></i> Sub-tender
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-intestazione" data-bs-toggle="pill" data-bs-target="#pane-intestazione" type="button" role="tab">
+            <i class="bi bi-type me-1"></i> Intestazione
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-varie" data-bs-toggle="pill" data-bs-target="#pane-varie" type="button" role="tab">
+            <i class="bi bi-gear me-1"></i> Opzioni varie
+          </button>
+        </li>
+		<li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-tastiera" data-bs-toggle="pill" data-bs-target="#pane-tastiera" type="button" role="tab">
+            <i class="bi bi-keyboard me-1"></i> Tastiera
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-vp" data-bs-toggle="pill" data-bs-target="#pane-vp" type="button" role="tab">
+            <i class="bi bi-shield-check me-1"></i> Menù tecnico
+          </button>
+        </li>
+		<li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-invio" data-bs-toggle="pill" data-bs-target="#pane-invio" type="button" role="tab">
+            <i class="bi bi-cloud-upload me-1"></i> Backup/Ripristino
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="pane-rt" role="tabpanel" aria-labelledby="tab-rt" tabindex="0">
+          <div class="row g-3">
+            
+            <div class="col-12 col-xl-4">
+              <div class="p-4 glass h-100 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                  <div>
+                    <div class="h5 mb-1"><i class="bi bi-router me-2 text-primary"></i>Connessione RT</div>
+                    <div class="hint">Imposta modello e indirizzo.</div>
+                  </div>
+                  <span class="pill bg-primary bg-opacity-10 text-primary border-primary border-opacity-25" title="Auto-salvataggio attivo">
+                    <i class="bi bi-shield-check"></i>
+                  </span>
+                </div>
+
+                <div class="d-grid gap-3 mb-4">
+                  <div>
+                    <label class="form-label text-secondary fw-semibold small mb-1">MODELLO REGISTRATORE</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-muted"><i class="bi bi-hdd-network"></i></span>
+                      <select class="form-select border-start-0 ps-0" id="rtModel">
+                        <option value="IT/IT-One">IT/IT-One</option>
+                        <option value="Store">Store</option>
+                        <option value="I-Deal">I-Deal</option>
+                        <option value="New-Ideal">New-Ideal</option>
+                        <option value="X1">X1</option>
+                        <option value="XS">XS</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="form-label text-secondary fw-semibold small mb-1">INDIRIZZO IP</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-muted"><i class="bi bi-ethernet"></i></span>
+                      <input class="form-control border-start-0 ps-0" id="rtIp" placeholder="192.168.1.100" inputmode="decimal" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-auto pt-3 border-top border-secondary border-opacity-10 d-flex align-items-center justify-content-between">
+                  <div class="text-muted small"><span class="kbd">Ctrl</span> + <span class="kbd">S</span> per salvare</div>
+                  <button class="btn btn-primary" id="btnSaveNow"><i class="bi bi-save me-2"></i>Salva</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-xl-8">
+              <div class="p-4 glass h-100">
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+                  <div>
+                    <div class="h5 mb-1"><i class="bi bi-activity me-2 text-success"></i>Dashboard Stato</div>
+                    <div class="hint">Esegui il test per leggere i parametri vitali dal RT.</div>
+                  </div>
+                  <button class="btn btn-outline-light px-4" id="rt_btn_test">
+                    <i class="bi bi-wifi me-2"></i>Test Connessione
+                  </button>
+                </div>
+                
+                <div id="rt_test_status" class="small text-info fw-semibold mb-3"></div>
+
+                <div class="row g-2">
+                  <div class="col-6 col-md-4">
+                    <div class="p-2 px-3 rounded card-soft h-100 border border-secondary border-opacity-10">
+                      <div class="text-muted small mb-1"><i class="bi bi-upc-scan me-1"></i>Matricola</div>
+                      <div class="fw-bold fs-6 text-light text-truncate" id="rt_matricola_status">—</div>
+                    </div>
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <div class="p-2 px-3 rounded card-soft h-100 border border-secondary border-opacity-10">
+                      <div class="text-muted small mb-1"><i class="bi bi-cpu me-1"></i>Firmware</div>
+                      <div class="fw-bold fs-6 text-light text-truncate" id="rt_vers_fw">—</div>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <div class="p-2 px-3 rounded card-soft h-100 border border-secondary border-opacity-10">
+                      <div class="text-muted small mb-1"><i class="bi bi-power me-1"></i>Stato Operativo</div>
+                      <div class="fw-bold fs-6 text-light text-truncate" id="rt_stato_operativo">—</div>
+                    </div>
+                  </div>
+
+                  <div class="col-6 col-md-4">
+                    <div class="p-2 px-3 rounded card-soft h-100 border border-secondary border-opacity-10">
+                      <div class="text-muted small mb-1"><i class="bi bi-calendar3 me-1"></i>DGFE Residuo</div>
+                      <div class="fw-bold fs-6 text-warning text-truncate" id="rt_giorni_dgfe">—</div>
+                    </div>
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <div class="p-2 px-3 rounded card-soft h-100 border border-secondary border-opacity-10">
+                      <div class="text-muted small mb-1"><i class="bi bi-memory me-1"></i>MF Residuo</div>
+                      <div class="fw-bold fs-6 text-warning text-truncate" id="rt_azz_mf">—</div>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <div class="p-2 px-3 rounded card-soft h-100 border border-secondary border-opacity-10">
+                      <div class="text-muted small mb-1"><i class="bi bi-cash-stack me-1"></i>Tot. Giornaliero</div>
+                      <div class="fw-bold fs-6 text-success text-truncate" id="rt_totale_giornaliero">—</div>
+                    </div>
+                  </div>
+
+                  <div class="col-6 col-md-6">
+                    <div class="p-2 px-3 rounded card-soft h-100 border border-danger border-opacity-25 bg-danger bg-opacity-10">
+                      <div class="text-danger opacity-75 small mb-1"><i class="bi bi-cloud-arrow-up me-1"></i>Azz. Non Trasmessi</div>
+                      <div class="fw-bold fs-6 text-danger text-truncate" id="rt_azz_non_trasmessi">—</div>
+                    </div>
+                  </div>
+                  <div class="col-6 col-md-6">
+                    <div class="p-2 px-3 rounded card-soft h-100 border border-danger border-opacity-25 bg-danger bg-opacity-10">
+                      <div class="text-danger opacity-75 small mb-1"><i class="bi bi-ticket-perforated me-1"></i>Lotteria Non Trasm.</div>
+                      <div class="fw-bold fs-6 text-danger text-truncate" id="rt_lotteria">—</div>
+                    </div>
+                  </div>
+
+                  <div class="col-6 col-lg-3">
+                    <div class="p-2 rounded card-soft h-100 border border-secondary border-opacity-10">
+                      <div class="text-muted text-truncate mb-1" style="font-size: 0.70rem;">DATA CENSIM.</div>
+                      <div class="fw-semibold small text-light text-truncate" id="rt_data_censimento">—</div>
+                    </div>
+                  </div>
+                  <div class="col-6 col-lg-3">
+                    <div class="p-2 rounded card-soft h-100 border border-secondary border-opacity-10">
+                      <div class="text-muted text-truncate mb-1" style="font-size: 0.70rem;">DATA ATTIVAZ.</div>
+                      <div class="fw-semibold small text-light text-truncate" id="rt_data_attivazione">—</div>
+                    </div>
+                  </div>
+                  <div class="col-6 col-lg-3">
+                    <div class="p-2 rounded card-soft h-100 border border-secondary border-opacity-10">
+                      <div class="text-muted text-truncate mb-1" style="font-size: 0.70rem;">P.IVA ATTIVAZ.</div>
+                      <div class="fw-semibold small text-light text-truncate" id="rt_piva_attivazione">—</div>
+                    </div>
+                  </div>
+                  <div class="col-6 col-lg-3">
+                    <div class="p-2 rounded card-soft h-100 border border-secondary border-opacity-10">
+                      <div class="text-muted text-truncate mb-1" style="font-size: 0.70rem;">SCAD. CERT.</div>
+                      <div class="fw-semibold small text-light text-truncate" id="rt_scad_cert">—</div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+            
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="pane-iva" role="tabpanel" aria-labelledby="tab-iva" tabindex="0">
+          <div class="p-3 p-md-4 glass">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <div class="h5 mb-1">Aliquote IVA</div>
+              </div>
+              <button class="btn btn-outline-light btn-sm" id="btnIvaDefault"><i class="bi bi-magic"></i> Reimposta default IVA</button>
+            </div>
+
+            <div class="table-responsive" style="max-height: 60vh;">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th style="width:80px;">ID</th>
+                    <th>%</th>
+                    <th style="width:160px;">Stato</th>
+                  </tr>
+                </thead>
+                <tbody id="ivaBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="pane-reparti" role="tabpanel" aria-labelledby="tab-reparti" tabindex="0">
+          <div class="p-3 p-md-4 glass">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <div class="h5 mb-1">Reparti (max 40)</div>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-outline-light btn-sm" id="btnRepartiClear"><i class="bi bi-eraser"></i> Azzera reparti</button>
+                <button class="btn btn-outline-light btn-sm" id="btnRepartiDefault"><i class="bi bi-magic"></i> Reimposta default reparti</button>
+              </div>
+            </div>
+
+            <div class="table-responsive" style="max-height: 62vh;">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th style="width:70px;">#</th>
+                    <th style="min-width:260px;">Descrizione</th>
+                    <th style="width:170px;">IVA</th>
+                    <th style="width:120px;">Prezzo (€)</th>
+                    <th style="width:150px; white-space: nowrap;">Max prezzo (€)</th>
+                    <th style="width:80px;">Gruppi</th>
+                    <th style="width:140px;">Forza</th>
+                    <th style="width:110px;">Sconti</th>
+                    <th style="width:160px;">Servizio</th>
+                  </tr>
+                </thead>
+                <tbody id="repBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="pane-subtender" role="tabpanel" aria-labelledby="tab-subtender" tabindex="0">
+          <div class="p-3 p-md-4 glass">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <div class="h5 mb-1">Sub-tender (max 20)</div>
+                <div class="hint">Configura i metodi di pagamento.</div>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-outline-light btn-sm" id="btnSubClear"><i class="bi bi-eraser"></i> Azzera sub-tender</button>
+                <button class="btn btn-outline-light btn-sm" id="btnSubDefault"><i class="bi bi-magic"></i> Reimposta default</button>
+              </div>
+            </div>
+
+            <div class="table-responsive" style="max-height: 62vh;">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th style="width:70px;">#</th>
+                    <th style="min-width:260px;">Descrizione</th>
+                    <th style="width:200px;">TIPO</th>
+                    <th style="width:100px;">Opzioni</th>
+                    <th style="width:120px;">Valore (€)</th>
+                    <th style="width:110px;">Max cifre</th>
+                  </tr>
+                </thead>
+                <tbody id="subBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="pane-intestazione" role="tabpanel" aria-labelledby="tab-intestazione" tabindex="0">
+          <div class="p-3 p-md-4 glass">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <div class="h5 mb-1">Intestazione</div>
+                <div class="hint">6 righe di testo con opzioni di formattazione.</div>
+              </div>
+              <button class="btn btn-outline-light btn-sm" id="btnHeaderClear"><i class="bi bi-eraser"></i> Azzera intestazione</button>
+            </div>
+
+            <div class="table-responsive" style="max-height: 62vh;">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th style="width:70px;">#</th>
+                    <th>Testo</th>
+                    <th style="width:160px;">Centrata</th>
+                    <th style="width:160px;">Grassetto</th>
+                    <th style="width:190px;">Doppia altezza</th>
+                  </tr>
+                </thead>
+                <tbody id="headBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        
+        <div class="tab-pane fade" id="pane-varie" role="tabpanel" aria-labelledby="tab-varie" tabindex="0">
+          <div class="p-3 p-md-4 glass">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <h5 class="mb-1"><i class="bi bi-gear me-2"></i>Opzioni varie</h5>
+                <div class="text-secondary small">Impostazioni operative e preferenze.</div>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-lg-6">
+                <div class="card card-soft">
+                  <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div>
+                        <div class="fw-semibold">CICALINO</div>
+                        <div class="small text-secondary">Attiva/disattiva il cicalino.</div>
+                      </div>
+                      <div class="form-check form-switch switch-sm m-0">
+                        <input class="form-check-input" type="checkbox" id="optCicalino" checked>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="card card-soft">
+                  <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div>
+                        <div class="fw-semibold">PREZZI A ZERO</div>
+                        <div class="small text-secondary">Consenti prezzi a zero.</div>
+                      </div>
+                      <div class="form-check form-switch switch-sm m-0">
+                        <input class="form-check-input" type="checkbox" id="optPrezziZero">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="card card-soft">
+                  <div class="card-body">
+                    <label class="form-label fw-semibold mb-2">TIPO CARTA</label>
+                    <select class="form-select" id="optTipoCarta">
+                      <option value="1">1</option>
+                      <option value="2" selected>2</option>
+                      <option value="3">3</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="card card-soft">
+                  <div class="card-body">
+                    <label class="form-label fw-semibold mb-2">TIPO CHIUSURA</label>
+                    <select class="form-select" id="optTipoChiusura">
+                      <option value="" selected>---</option>
+                      <option value="breve">BREVE</option>
+                      <option value="medio">MEDIO</option>
+                      <option value="esteso">ESTESO</option>
+                      <option value="solo_azz_fiscale">SOLO AZZERAMENTO FISCALE</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="card card-soft">
+                  <div class="card-body">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div>
+                        <div class="fw-semibold">CHIUSURA AUTOMATICA</div>
+                        <div class="small text-secondary">Se attiva, esegue la chiusura all’orario impostato con preavviso.</div>
+                      </div>
+                      <div class="form-check form-switch switch-sm m-0">
+                        <input class="form-check-input" type="checkbox" id="optChiusuraAuto">
+                      </div>
+                    </div>
+
+                    <div id="optChiusuraAutoFields" class="row g-3 mt-2 d-none">
+                      <div class="col-12 col-md-4">
+                        <label class="form-label mb-1">Orario chiusura</label>
+                        <input type="time" class="form-control" id="optChiusuraOra" value="00:00">
+                      </div>
+                      <div class="col-12 col-md-4">
+                        <label class="form-label mb-1">Intervallo avviso (min)</label>
+                        <input type="number" class="form-control" id="optChiusuraAvviso" value="30" min="0" step="1">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="card card-soft">
+                  <div class="card-body">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div>
+                        <div class="fw-semibold">MESSAGGIO ROTANTE</div>
+                        <div class="small text-secondary">Se attivo, imposta fino a 8 righe di messaggio.</div>
+                      </div>
+                      <div class="form-check form-switch switch-sm m-0">
+                        <input class="form-check-input" type="checkbox" id="optMsgRotante">
+                      </div>
+                    </div>
+
+                    <div id="optMsgRotanteFields" class="mt-3 d-none">
+                      <div class="row g-2">
+                        <div class="col-12 col-md-6"><input class="form-control" id="optMsg1" placeholder="Messaggio 1"></div>
+                        <div class="col-12 col-md-6"><input class="form-control" id="optMsg2" placeholder="Messaggio 2"></div>
+                        <div class="col-12 col-md-6"><input class="form-control" id="optMsg3" placeholder="Messaggio 3"></div>
+                        <div class="col-12 col-md-6"><input class="form-control" id="optMsg4" placeholder="Messaggio 4"></div>
+                        <div class="col-12 col-md-6"><input class="form-control" id="optMsg5" placeholder="Messaggio 5"></div>
+                        <div class="col-12 col-md-6"><input class="form-control" id="optMsg6" placeholder="Messaggio 6"></div>
+                        <div class="col-12 col-md-6"><input class="form-control" id="optMsg7" placeholder="Messaggio 7"></div>
+                        <div class="col-12 col-md-6"><input class="form-control" id="optMsg8" placeholder="Messaggio 8"></div>
+                      </div>
+                      <div class="small text-secondary mt-2">Le righe vuote vengono ignorate.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="card card-soft">
+                  <div class="card-body">
+                    <label class="form-label fw-semibold mb-2">TIPO ARROTONDAMENTO</label>
+                    <select class="form-select" id="optArrotondamento">
+                      <option value="nessuno" selected>NESSUNO</option>
+                      <option value="software">SOFTWARE</option>
+                      <option value="automatico">RT</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="card card-soft">
+                  <div class="card-body">
+                    <label class="form-label fw-semibold mb-2">GESTIONE TALLONS</label>
+                    <select class="form-select" id="optTallons">
+                      <option value="NO" selected>NO</option>
+                      <option value="GRUPPI">GRUPPI</option>
+                      <option value="TUTTI">TUTTI</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-4">
+                <div class="card card-soft">
+                  <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div class="fw-semibold">STAMPA ATECO</div>
+                      <div class="form-check form-switch switch-sm m-0">
+                        <input class="form-check-input" type="checkbox" id="optStampaAteco" checked>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-4">
+                <div class="card card-soft">
+                  <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div class="fw-semibold">APRI CASSETTO</div>
+                      <div class="form-check form-switch switch-sm m-0">
+                        <input class="form-check-input" type="checkbox" id="optApriCassetto" checked>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+		<div class="tab-pane fade" id="pane-tastiera" role="tabpanel" aria-labelledby="tab-tastiera" tabindex="0">
+          <div class="p-3 p-md-4 glass">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <div class="h5 mb-1">Programmazione Tastiera</div>
+                <div class="hint">Clicca su un tasto per riprogrammarne la funzione.</div>
+              </div>
+            </div>
+
+            <div id="tastiera-warning" class="alert alert-warning border-warning border-opacity-25 bg-warning bg-opacity-10 text-warning" style="display: none;">
+              <i class="bi bi-exclamation-triangle me-2"></i>La programmazione visuale della tastiera è disponibile solo per il modello <b>New-Ideal</b>.
+            </div>
+
+			<div id="tastiera-container" class="mx-auto p-3 glass" style="max-width: 950px; display: none;">
+              <div id="tastiera-grid" style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px;">
+                </div>
+            </div>
+          </div>
+        </div>
+		
+        <div class="tab-pane fade" id="pane-vp" role="tabpanel" aria-labelledby="tab-vp" tabindex="0">
+          <div class="p-3 p-md-4 glass tech-pane">
+            <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-2 mb-3">
+              <div class="me-lg-3">
+                <div class="h5 mb-1"><i class="bi bi-shield-check me-2 text-success"></i>Menù tecnico</div>
+                <div class="hint">Strumenti operativi: telematica, test, letture/export, interventi.</div>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="pill" title="Stato Telematico (da Info codice=19)">
+                  <i class="bi bi-broadcast text-info"></i>
+                  <span class="small text-muted">Stato:</span>
+                  <span class="fw-semibold" id="vp_telematico_status">—</span>
+                </span>
+                <button class="btn btn-primary btn-sm" id="vp_btn_test"><i class="bi bi-wifi me-2"></i>Test connessione</button>
+                <button class="btn btn-outline-info btn-sm" id="vp_btn_open_log" title="Apre il log completo generato dal server"><i class="bi bi-hdd-network me-2"></i>Log Server API</button>
+              </div>
+            </div>
+
+            <div class="accordion tech-accordion" id="vpAccordion">
+              <div class="accordion-item">
+                <h2 class="accordion-header" id="vpAccHead1">
+                  <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#vpAcc1" aria-expanded="true" aria-controls="vpAcc1">
+                    <i class="bi bi-router me-2 text-primary"></i>Parametri RT
+                  </button>
+                </h2>
+                <div id="vpAcc1" class="accordion-collapse collapse show" aria-labelledby="vpAccHead1" data-bs-parent="#vpAccordion">
+                  <div class="accordion-body">
+                    <div class="row g-3 align-items-end">
+                      <div class="col-12 col-lg-5">
+                        <label class="form-label tech-label mb-1">API Base URL</label>
+                        <input class="form-control form-control-sm" id="vp_api_base" placeholder="http://localhost:5000/api">
+                      </div>
+                      <div class="col-12 col-lg-4">
+                        <label class="form-label tech-label mb-1">Indirizzo IP RT</label>
+                        <input class="form-control form-control-sm" id="vp_ip_address" placeholder="192.168.1.100">
+                      </div>
+                    </div>
+                    <div class="small text-muted mt-2">
+                      Il tasto <span class="kbd">Test connessione</span> esegue anche <span class="kbd">Info codice=19</span> e aggiorna lo stato.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <h2 class="accordion-header" id="vpAccHead2">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#vpAcc2" aria-expanded="false" aria-controls="vpAcc2">
+                    <i class="bi bi-hdd-network me-2 text-info"></i>Telematica
+                  </button>
+                </h2>
+                <div id="vpAcc2" class="accordion-collapse collapse" aria-labelledby="vpAccHead2" data-bs-parent="#vpAccordion">
+                  <div class="accordion-body">
+                    <div class="row g-2">
+                      <div class="col-12 col-md-6 col-lg-3">
+                        <button class="btn btn-outline-light btn-sm w-100 vp-cmd" id="vp_btn_census" data-cmd="censimento">
+                          <i class="bi bi-clipboard-check me-2"></i>Censimento
+                        </button>
+                      </div>
+                      <div class="col-12 col-md-6 col-lg-3">
+                        <button class="btn btn-outline-light btn-sm w-100 vp-cmd" id="vp_btn_activation" data-cmd="attivazione">
+                          <i class="bi bi-play-circle me-2"></i>Attivazione
+                        </button>
+                      </div>
+                      <div class="col-12 col-md-6 col-lg-3">
+                        <button class="btn btn-outline-light btn-sm w-100 vp-cmd" id="vp_btn_init_dgfe" data-cmd="init_dgfe">
+                          <i class="bi bi-hdd-stack me-2"></i>Init DGFE
+                        </button>
+                      </div>
+                      <div class="col-12 col-md-6 col-lg-3">
+                        <button class="btn btn-outline-light btn-sm w-100 vp-cmd" id="vp_btn_start_modo_rt" data-cmd="start_rt">
+                          <i class="bi bi-arrow-repeat me-2"></i>Start modo RT
+                        </button>
+                      </div>
+
+                      <div class="col-12 col-md-6 col-lg-3">
+                        <button class="btn btn-outline-light btn-sm w-100 vp-cmd" id="vp_btn_deactivation" data-cmd="disattivazione">
+                          <i class="bi bi-x-circle me-2 text-warning"></i>Disattivazione
+                        </button>
+                      </div>
+                      <div class="col-12 col-md-6 col-lg-3">
+                        <button class="btn btn-outline-light btn-sm w-100 vp-cmd" id="vp_btn_out_of_service" data-cmd="fuori_servizio">
+                          <i class="bi bi-pause-circle me-2 text-secondary"></i>Fuori servizio
+                        </button>
+                      </div>
+                      <div class="col-12 col-lg-6">
+                        <button class="btn btn-outline-light btn-sm w-100 vp-cmd" id="vp_btn_dismission" data-cmd="dismissione">
+                          <i class="bi bi-trash3 me-2 text-danger"></i>Dismissione
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <h2 class="accordion-header" id="vpAccHead3">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#vpAcc3" aria-expanded="false" aria-controls="vpAcc3">
+                    <i class="bi bi-journal-check me-2 text-warning"></i>Verifica periodica
+                  </button>
+                </h2>
+                <div id="vpAcc3" class="accordion-collapse collapse" aria-labelledby="vpAccHead3" data-bs-parent="#vpAccordion">
+                  <div class="accordion-body">
+                    <div class="vp-layout d-grid gap-3">
+
+                      <div class="tech-box vp-panel">
+                        <div class="tech-subtitle mb-3"><i class="bi bi-lightning-charge me-2"></i>Azioni rapide</div>
+                        <div class="row g-2 vp-action-row">
+                          <div class="col-12 col-md-4">
+                            <button class="btn btn-outline-light vp-uniform-btn text-danger fw-semibold w-100" id="vp_btn_fiscal_reset">
+                              <i class="bi bi-exclamation-triangle me-2"></i>Azzeramento fiscale
+                            </button>
+                          </div>
+                          <div class="col-12 col-md-4">
+                            <button class="btn btn-outline-light vp-uniform-btn w-100" id="vp_btn_enable_test"><i class="bi bi-envelope-paper me-2"></i>Invio prova</button>
+                          </div>
+                          <div class="col-12 col-md-4">
+                            <button class="btn btn-outline-light vp-uniform-btn w-100" id="vp_btn_lottery"><i class="bi bi-ticket me-2"></i>Lotteria</button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="tech-box vp-panel">
+                        <div class="tech-subtitle mb-3"><i class="bi bi-printer me-2"></i>Documenti di prova</div>
+                        <div class="row g-3">
+                          <div class="col-12 col-md-6">
+                            <label class="form-label tech-label mb-1">Importo 1</label>
+                            <div class="input-group input-group-sm vp-input-group">
+                              <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-muted">€</span>
+                              <input class="form-control border-start-0 ps-0" id="vp_amount1" placeholder="0.00" inputmode="decimal">
+                            </div>
+                            <div class="small text-muted mt-1" id="vp_doc1_number" style="font-size:0.75rem">N. Doc: —</div>
+                          </div>
+                          <div class="col-12 col-md-6">
+                            <label class="form-label tech-label mb-1">Importo 2</label>
+                            <div class="input-group input-group-sm vp-input-group">
+                              <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-muted">€</span>
+                              <input class="form-control border-start-0 ps-0" id="vp_amount2" placeholder="0.00" inputmode="decimal">
+                            </div>
+                            <div class="small text-muted mt-1" id="vp_doc2_number" style="font-size:0.75rem">N. Doc: —</div>
+                          </div>
+                        </div>
+
+                        <div class="row g-2 mt-2">
+                          <div class="col-12 col-md-4">
+                            <button class="btn btn-primary vp-uniform-btn w-100" id="vp_btn_print"><i class="bi bi-printer me-2"></i>Stampa</button>
+                          </div>
+                          <div class="col-12 col-md-4">
+                            <button class="btn btn-outline-light vp-uniform-btn w-100 text-danger fw-semibold" id="vp_btn_cancel"><i class="bi bi-x-circle me-2"></i>Annulla documenti emessi</button>
+                          </div>
+                          <div class="col-12 col-md-4">
+                            <button class="btn btn-outline-light vp-uniform-btn w-100 text-warning fw-semibold" id="vp_btn_manual_cancel"><i class="bi bi-x-octagon me-2"></i>Annullo manuale</button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="tech-box vp-panel">
+                        <div class="tech-subtitle mb-3"><i class="bi bi-clipboard2-pulse me-2"></i>Esito verifica periodica</div>
+                        <div class="row g-3 align-items-end">
+                          <div class="col-12 col-md-6">
+                            <label class="form-label tech-label mb-1">Codice fiscale tecnico</label>
+                            <input class="form-control form-control-sm text-uppercase vp-uniform-field" id="vp_cf_tecnico" placeholder="Codice fiscale tecnico">
+                          </div>
+                          <div class="col-12 col-md-6">
+                            <label class="form-label tech-label mb-1">P.IVA tecnico</label>
+                            <input class="form-control form-control-sm vp-uniform-field" id="vp_piva_tecnico" placeholder="P.IVA tecnico" inputmode="numeric">
+                          </div>
+
+                          <div class="col-12 col-lg-7">
+                            <label class="form-label tech-label mb-1">Esito VP e note</label>
+                            <div class="input-group input-group-sm vp-uniform-field-group">
+                              <select class="form-select border-secondary border-opacity-25" id="vp_esito_option" style="max-width: 150px;">
+                                <option value="positivo">Positivo</option>
+                                <option value="negativo">Negativo</option>
+                                <option value="ritiroRT">Ritiro</option>
+                              </select>
+                              <input class="form-control border-secondary border-opacity-25" id="vp_note" placeholder="Note (opzionale)">
+                            </div>
+                          </div>
+
+                          <div class="col-12 col-lg-5">
+                            <label class="form-label tech-label mb-1">Prossima VP (gg-mm-aaaa)</label>
+                            <div class="input-group input-group-sm vp-uniform-field-group">
+                              <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-muted"><i class="bi bi-calendar-event"></i></span>
+                              <input class="form-control border-start-0 ps-0" id="vp_next_vp_date" placeholder="GG-MM-AAAA">
+                              <button class="btn btn-outline-light" id="vp_btn_set_next">Imposta</button>
+                            </div>
+                          </div>
+
+                          <div class="col-12 col-lg-6 d-grid">
+                            <button class="btn btn-success vp-uniform-btn" id="vp_btn_send_vp"><i class="bi bi-send-check me-2"></i>Invia evento VP</button>
+                          </div>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <h2 class="accordion-header" id="vpAccHead4">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#vpAcc4" aria-expanded="false" aria-controls="vpAcc4">
+                    <i class="bi bi-box-arrow-down me-2 text-info"></i>Letture / Export
+                  </button>
+                </h2>
+                <div id="vpAcc4" class="accordion-collapse collapse" aria-labelledby="vpAccHead4" data-bs-parent="#vpAccordion">
+                  <div class="accordion-body">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                      <div class="small text-muted">Stato export:</div>
+                      <div class="fw-semibold" id="vp_export_status">—</div>
+                    </div>
+
+                    <div class="d-grid d-md-flex gap-2 mb-3">
+                      <button class="btn btn-outline-info btn-sm" id="vp_btn_export_enable"><i class="bi bi-toggle-on me-2"></i>Attiva export memorie</button>
+                    </div>
+
+                    <div class="row g-3">
+                      <div class="col-12 col-lg-6">
+                        <div class="tech-box">
+                          <div class="tech-subtitle mb-2"><i class="bi bi-memory me-2 text-info"></i>MF</div>
+                          <div class="row g-2 align-items-end">
+                            <div class="col-6">
+                              <label class="form-label tech-label mb-1">Da data</label>
+                              <input type="date" class="form-control form-control-sm" id="vp_mf_from">
+                            </div>
+                            <div class="col-6">
+                              <label class="form-label tech-label mb-1">A data</label>
+                              <input type="date" class="form-control form-control-sm" id="vp_mf_to">
+                            </div>
+                            <div class="col-12 d-grid">
+                              <button class="btn btn-outline-light btn-sm" id="vp_btn_mf_export"><i class="bi bi-download me-2"></i>Esporta MF</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="col-12 col-lg-6">
+                        <div class="tech-box">
+                          <div class="tech-subtitle mb-2"><i class="bi bi-hdd-stack me-2 text-success"></i>DGFE</div>
+                          <div class="row g-2 align-items-end">
+                            <div class="col-6">
+                              <label class="form-label tech-label mb-1">Da data</label>
+                              <input type="date" class="form-control form-control-sm" id="vp_dgfe_from">
+                            </div>
+                            <div class="col-6">
+                              <label class="form-label tech-label mb-1">A data</label>
+                              <input type="date" class="form-control form-control-sm" id="vp_dgfe_to">
+                            </div>
+                            <div class="col-12 d-grid">
+                              <button class="btn btn-outline-light btn-sm" id="vp_btn_dgfe_export"><i class="bi bi-download me-2"></i>Esporta DGFE</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <h2 class="accordion-header" id="vpAccHead5">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#vpAcc5" aria-expanded="false" aria-controls="vpAcc5">
+                    <i class="bi bi-person-badge me-2 text-success"></i>Interventi tecnici
+                  </button>
+                </h2>
+                <div id="vpAcc5" class="accordion-collapse collapse" aria-labelledby="vpAccHead5" data-bs-parent="#vpAccordion">
+                  <div class="accordion-body">
+                    <div class="row g-3">
+                      <div class="col-12 col-lg-4">
+                        <label class="form-label tech-label mb-1">Codice fiscale tecnico</label>
+                        <input class="form-control form-control-sm text-uppercase" id="it_cf_tecnico" placeholder="Codice fiscale tecnico">
+                      </div>
+                      <div class="col-12 col-lg-4">
+                        <label class="form-label tech-label mb-1">P.IVA tecnico</label>
+                        <input class="form-control form-control-sm" id="it_piva_tecnico" placeholder="P.IVA tecnico" inputmode="numeric">
+                      </div>
+                      <div class="col-12 col-lg-4">
+                        <label class="form-label tech-label mb-1">Note</label>
+                        <input class="form-control form-control-sm" id="it_note_tecnico" placeholder="Note">
+                      </div>
+
+                      <div class="col-12">
+                        <div class="tech-box">
+                          <div class="tech-subtitle mb-2"><i class="bi bi-lightning me-2"></i>Eventi rapidi</div>
+                          <div class="row g-2">
+                            <div class="col-12 col-md-6">
+                              <button class="btn btn-outline-light btn-sm w-100 vp-event" id="vp_btn_maintenance" data-event="manutenzione">
+                                <i class="bi bi-wrench-adjustable-circle me-2 text-info"></i>Invia evento manutenzione
+                              </button>
+                            </div>
+                            <div class="col-12 col-md-6">
+                              <button class="btn btn-outline-light btn-sm w-100 vp-event" id="vp_btn_new_dgfe" data-event="nuovo_dgfe">
+                                <i class="bi bi-hdd-stack me-2 text-success"></i>Invia evento nuovo DGFE
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="pane-invio" role="tabpanel" aria-labelledby="tab-invio" tabindex="0">
+          <div class="p-3 p-md-4 glass">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <div class="h5 mb-1">Invio Programmazione a RT</div>
+                <div class="hint">Seleziona le sezioni da inviare al Registratore Telematico. Le sezioni modificate si selezioneranno in automatico.</div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-12 col-md-6">
+                <label class="form-label text-success fw-semibold"><i class="bi bi-router me-2"></i>Indirizzo IP RT</label>
+                <input class="form-control" id="invio_ip" placeholder="192.168.1.100" inputmode="decimal" />
+              </div>
+            </div>
+
+            <div class="glass p-3 p-md-4 mb-4 card-soft">
+              <div class="form-check form-switch switch-sm mb-3 pb-3 border-bottom border-secondary border-opacity-25 d-flex align-items-center gap-2">
+                <input class="form-check-input m-0" type="checkbox" id="chk_invio_all">
+                <label class="form-check-label fw-bold text-primary" for="chk_invio_all">Seleziona / Deseleziona Tutte</label>
+              </div>
+              
+              <div class="row g-3">
+                <div class="col-12 col-sm-6 col-md-4">
+                  <div class="form-check form-switch switch-sm d-flex align-items-center gap-2">
+                    <input class="form-check-input section-chk m-0" type="checkbox" id="chk_invio_intestazione" value="intestazione">
+                    <label class="form-check-label" for="chk_invio_intestazione">Intestazione</label>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4">
+                  <div class="form-check form-switch switch-sm d-flex align-items-center gap-2">
+                    <input class="form-check-input section-chk m-0" type="checkbox" id="chk_invio_iva" value="iva">
+                    <label class="form-check-label" for="chk_invio_iva">Aliquote IVA</label>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4">
+                  <div class="form-check form-switch switch-sm d-flex align-items-center gap-2">
+                    <input class="form-check-input section-chk m-0" type="checkbox" id="chk_invio_reparti" value="reparti">
+                    <label class="form-check-label" for="chk_invio_reparti">Reparti</label>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4">
+                  <div class="form-check form-switch switch-sm d-flex align-items-center gap-2">
+                    <input class="form-check-input section-chk m-0" type="checkbox" id="chk_invio_subtender" value="subtender">
+                    <label class="form-check-label" for="chk_invio_subtender">Sub-tender</label>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4">
+                  <div class="form-check form-switch switch-sm d-flex align-items-center gap-2">
+                    <input class="form-check-input section-chk m-0" type="checkbox" id="chk_invio_varie" value="varie">
+                    <label class="form-check-label" for="chk_invio_varie">Opzioni Varie</label>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4" id="chk_invio_tastiera_container" style="display: none;">
+                  <div class="form-check form-switch switch-sm d-flex align-items-center gap-2">
+                    <input class="form-check-input section-chk m-0" type="checkbox" id="chk_invio_tastiera" value="tastiera">
+                    <label class="form-check-label" for="chk_invio_tastiera">Tastiera</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+              <button class="btn btn-primary px-4" id="btn_send_rt"><i class="bi bi-send-fill me-2"></i>Invia a RT</button>
+              <span id="invio_status" class="small text-secondary"><i class="bi bi-info-circle me-1"></i>In attesa di invio...</span>
+            </div>
+
+            <hr class="my-4 border-secondary border-opacity-25">
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <div class="h5 mb-1">Backup da RT</div>
+                <div class="hint">Seleziona le sezioni da leggere dal Registratore Telematico. Di default il backup include tutte le programmazioni disponibili.</div>
+              </div>
+            </div>
+
+            <div class="glass p-3 p-md-4 mb-4 card-soft">
+              <div class="form-check form-switch switch-sm mb-3 pb-3 border-bottom border-secondary border-opacity-25 d-flex align-items-center gap-2">
+                <input class="form-check-input m-0" type="checkbox" id="chk_backup_all" checked>
+                <label class="form-check-label fw-bold text-primary" for="chk_backup_all">Seleziona / Deseleziona Tutte</label>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-12 col-sm-6 col-md-4">
+                  <div class="form-check form-switch switch-sm d-flex align-items-center gap-2">
+                    <input class="form-check-input section-chk-backup m-0" type="checkbox" id="chk_backup_intestazione" value="intestazione" checked>
+                    <label class="form-check-label" for="chk_backup_intestazione">Intestazione</label>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4">
+                  <div class="form-check form-switch switch-sm d-flex align-items-center gap-2">
+                    <input class="form-check-input section-chk-backup m-0" type="checkbox" id="chk_backup_iva" value="iva" checked>
+                    <label class="form-check-label" for="chk_backup_iva">Aliquote IVA</label>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4">
+                  <div class="form-check form-switch switch-sm d-flex align-items-center gap-2">
+                    <input class="form-check-input section-chk-backup m-0" type="checkbox" id="chk_backup_reparti" value="reparti" checked>
+                    <label class="form-check-label" for="chk_backup_reparti">Reparti</label>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4">
+                  <div class="form-check form-switch switch-sm d-flex align-items-center gap-2">
+                    <input class="form-check-input section-chk-backup m-0" type="checkbox" id="chk_backup_subtender" value="subtender" checked>
+                    <label class="form-check-label" for="chk_backup_subtender">Sub-tender</label>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4">
+                  <div class="form-check form-switch switch-sm d-flex align-items-center gap-2">
+                    <input class="form-check-input section-chk-backup m-0" type="checkbox" id="chk_backup_varie" value="varie" checked>
+                    <label class="form-check-label" for="chk_backup_varie">Opzioni Varie</label>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4" id="chk_backup_tastiera_container" style="display: none;">
+                  <div class="form-check form-switch switch-sm d-flex align-items-center gap-2">
+                    <input class="form-check-input section-chk-backup m-0" type="checkbox" id="chk_backup_tastiera" value="tastiera" checked>
+                    <label class="form-check-label" for="chk_backup_tastiera">Tastiera</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+              <button class="btn btn-primary px-4" id="btn_backup_rt_main"><i class="bi bi-cloud-download-fill me-2"></i>Backup da RT</button>
+              <span id="backup_status" class="small text-secondary"><i class="bi bi-info-circle me-1"></i>In attesa di backup...</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal fade" id="outOfServiceModal" tabindex="-1" aria-labelledby="outOfServiceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass">
+        <div class="modal-header border-0">
+          <div>
+            <h5 class="modal-title" id="outOfServiceModalLabel"><i class="bi bi-pause-circle me-2"></i>Fuori servizio</h5>
+            <div class="hint">Seleziona la causale. Il campo note è obbligatorio solo per 00601 - Altro.</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Causale fuori servizio</label>
+              <select class="form-select" id="vp_oos_code">
+                <option value="600">00600 - Memoria esaurita</option>
+                <option value="601">00601 - Altro</option>
+                <option value="603">00603 - Cessione</option>
+                <option value="604">00604 - Furto</option>
+                <option value="605">00605 - Ritrovamento</option>
+                <option value="606">00606 - Smaltimento</option>
+                <option value="607">00607 - Malfunzionamento</option>
+                <option value="608">00608 - Magazzino</option>
+                <option value="609">00609 - Memoria di riepilogo esaurita o con certificato compromesso</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Note</label>
+              <input class="form-control" id="vp_oos_desc" placeholder="Obbligatorie solo per 00601 - Altro" />
+              <div class="form-text text-muted">Per tutte le altre causali il campo note viene ignorato.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Annulla</button>
+          <button type="button" class="btn btn-primary" id="vp_btn_oos_confirm"><i class="bi bi-send me-2"></i>Conferma</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="manualCancelModal" tabindex="-1" aria-labelledby="manualCancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass">
+        <div class="modal-header border-0">
+          <div>
+            <h5 class="modal-title" id="manualCancelModalLabel"><i class="bi bi-x-octagon me-2"></i>Annullo manuale</h5>
+            <div class="hint">Compila i campi e premi <b>Stampa</b> per eseguire annullo + vendita correttiva.</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+        </div>
+        <div class="modal-body">
+          <form id="manualCancelForm" class="d-grid gap-3">
+            <div>
+              <label class="form-label">Matricola RT</label>
+              <input class="form-control" id="mc_matricola" placeholder="Matricola" autocomplete="off" />
+              <div class="form-text text-muted">Di default propone la matricola letta dal test connessione.</div>
+            </div>
+
+            <div class="row g-2">
+              <div class="col-12 col-md-6">
+                <label class="form-label">Data documento</label>
+                <input class="form-control" id="mc_date" type="date" />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Numero documento</label>
+                <input class="form-control" id="mc_docnum" inputmode="numeric" placeholder="00010002" maxlength="8" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="row g-2">
+              <div class="col-12 col-md-6">
+                <label class="form-label">Importo vendita</label>
+                <input class="form-control" id="mc_amount" inputmode="decimal" placeholder="1.25" autocomplete="off" />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Reparto vendita</label>
+                <input class="form-control" id="mc_rep" inputmode="numeric" placeholder="1" autocomplete="off" />
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label">Tipologia pagamento</label>
+              <select class="form-select" id="mc_paytype">
+                <option value="cash">Contanti</option>
+                <option value="card">Carta di credito</option>
+                <option value="nr_ssn">NR SSN</option>
+                <option value="nr_fatture">NR FATTURE</option>
+                <option value="nr_servizi">NR SERVIZI</option>
+              </select>
+            </div>
+
+            <div class="d-grid">
+              <button class="btn btn-primary" id="mc_submit" type="submit"><i class="bi bi-printer me-1"></i>Stampa</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="modal fade" id="activationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass">
+        <div class="modal-header border-0">
+          <div>
+            <h5 class="modal-title" id="activationModalLabel"><i class="bi bi-power me-2 text-success"></i>Attivazione Telematico</h5>
+            <div class="hint">Inserisci i dati per attivare il Registratore.</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+        </div>
+        <div class="modal-body">
+          <form id="activationForm" class="d-grid gap-3">
+            <div>
+              <label class="form-label">C.F. Tecnico</label>
+              <input class="form-control text-uppercase" id="act_cf_tecnico" placeholder="Es. RSSMRA80A01H501Z" maxlength="16" autocomplete="off" />
+            </div>
+
+            <div>
+              <label class="form-label">P.IVA Tecnico</label>
+              <input class="form-control" id="act_piva_tecnico" placeholder="11 cifre numeriche" maxlength="11" autocomplete="off" inputmode="numeric" />
+            </div>
+
+            <div>
+              <label class="form-label">P.IVA Esercente</label>
+              <input class="form-control" id="act_piva_esercente" placeholder="11 cifre numeriche" maxlength="11" autocomplete="off" inputmode="numeric" />
+            </div>
+
+            <div class="d-grid mt-2">
+              <button class="btn btn-primary" id="act_submit" type="submit"><i class="bi bi-send me-1"></i>Invia Comando Attivazione</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="modal fade" id="tastieraModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass">
+        <div class="modal-header border-0 pb-1">
+          <h5 class="modal-title"><i class="bi bi-keyboard me-2"></i>Riprogramma Tasto <span id="tastieraModalKeyId" class="text-primary fw-bold"></span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label text-primary fw-semibold"><i class="bi bi-1-circle me-1"></i>Funzione Principale</label>
+            <select class="form-select" id="tastieraModalSelect"></select>
+          </div>
+          <div>
+            <label class="form-label text-secondary fw-semibold"><i class="bi bi-2-circle me-1"></i>Funzione Secondaria (Shift)</label>
+            <select class="form-select" id="tastieraModalSelect2"></select>
+            <div class="form-text mt-2"><i class="bi bi-info-circle me-1"></i>Imposta "Tasto nullo" se il tasto non ha una doppia funzione.</div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 d-grid">
+          <button type="button" class="btn btn-primary" id="btnSaveTasto"><i class="bi bi-check2-circle me-1"></i>Salva Modifica</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
